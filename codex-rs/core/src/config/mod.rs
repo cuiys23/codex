@@ -1109,6 +1109,9 @@ pub struct Config {
     /// Optional verbosity control for GPT-5 models (Responses API `text.verbosity`).
     pub model_verbosity: Option<Verbosity>,
 
+    /// Prompt cache key shared by threads with the same instructions and tools; see `ConfigToml`.
+    pub prompt_cache_key: Option<String>,
+
     /// Base URL for requests to ChatGPT (as opposed to the OpenAI API).
     pub chatgpt_base_url: String,
 
@@ -4900,6 +4903,7 @@ impl Config {
             model_catalog,
             model_verbosity: cfg.model_verbosity,
             chatgpt_base_url_is_explicit,
+            prompt_cache_key: cfg.prompt_cache_key,
             chatgpt_base_url: cfg
                 .chatgpt_base_url
                 .unwrap_or_else(|| DEFAULT_CHATGPT_BASE_URL.to_string()),

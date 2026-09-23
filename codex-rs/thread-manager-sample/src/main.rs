@@ -372,6 +372,7 @@ async fn new_config(
         model_reasoning_summary: None,
         model_catalog: None,
         model_verbosity: None,
+        prompt_cache_key: None,
         chatgpt_base_url: auth_config
             .chatgpt_base_url
             .clone()

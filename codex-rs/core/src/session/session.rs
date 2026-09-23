@@ -1866,6 +1866,21 @@ impl Session {
                 );
             let reasoning_effort_override_enabled =
                 config.features.enabled(Feature::ReasoningEffortOverride) && !title_request;
+            let review_cache_key = crate::guardian::prompt_cache_key_override_for_review_session(
+                &session_configuration.session_source,
+                session_configuration.parent_thread_id,
+            );
+            // A host that starts many threads with the same prefix names it once in
+            // `prompt_cache_key`; review sessions keep their own key.
+            let prompt_cache_key =
+                if review_cache_key.is_none() && prompt_cache_key == PromptCacheKey::SessionDerived {
+                    config
+                        .prompt_cache_key
+                        .clone()
+                        .map_or(prompt_cache_key, PromptCacheKey::Custom)
+                } else {
+                    prompt_cache_key
+                };
             let model_client = ModelClient::new(
                 Arc::clone(&session_configuration.provider),
                 if config.features.enabled(Feature::UseAgentIdentity) {
@@ -1901,11 +1916,7 @@ impl Session {
             ))
             .with_session_context(
                 prompt_cache_key,
-                crate::guardian::prompt_cache_key_override_for_review_session(
-                    &session_configuration.session_source,
-                    session_configuration.parent_thread_id,
-                )
-                .or(fork_cache_key),
+                review_cache_key.or(fork_cache_key),
                 tx_event.clone(),
                 codex_responses_headers,
                 crate::cyber_access_program::ApiKeyCyberAccessPrograms::from_config(&config),
