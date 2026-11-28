@@ -1379,8 +1379,9 @@ fn add_core_utility_tools(context: &CoreToolPlanContext<'_>, registry: &mut Tool
         );
     }
 
-    if turn_context.config.experimental_request_user_input_enabled
-        && !turn_context.root_capabilities_restricted
+    // YMake turns the blocking tool off with `tools.experimental_request_user_input` and asks
+    // through the asynchronous tool alone, so the setting does not gate this one.
+    if !turn_context.root_capabilities_restricted
         && context
             .model_info
             .experimental_supported_tools
